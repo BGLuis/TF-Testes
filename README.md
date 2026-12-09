@@ -67,6 +67,20 @@ O **AgendaFácil** é uma API REST simplificada para gerenciamento de agendament
 
 Os resultados detalhados, análises de falhas e comparações dos experimentos de carga estão documentados em [docs/relatorio-testes.md](docs/relatorio-testes.md).
 
+### Resultados de Desempenho (`k6` em Docker)
+
+Testes executados em container Docker contra `GET /appointments/availability` (MySQL 8.0 com `DB_POOL_LIMIT=10`):
+
+| Métrica | 10 VUs (1 min) | 30 VUs (1 min) | 300 VUs (1 min — estresse) |
+| :--- | :---: | :---: | :---: |
+| **Total de requisições** | 186.911 | 204.811 | 185.505 |
+| **Tempo médio (`avg`)** | 3,16 ms | 8,74 ms | 96,98 ms |
+| **Percentil 95 (`p95`)** | 4,35 ms | 10,32 ms | 107,41 ms |
+| **RPS (`req/s`)** | 3.114,81 | 3.412,95 | 3.089,12 |
+| **Taxa de erros** | 0% | 0% | 0% |
+
+Mesmo sob **300 usuários virtuais simultâneos**, a aplicação manteve **0% de erros** e sem falhas nos logs da API, evidenciando o comportamento esperado de fila/saturação no event loop e no pool de `10` conexões MySQL (teto de ~3.100–3.400 req/s com crescimento de latência média para `96,98 ms`).
+
 # 📋 Motivo
 
 Trabalho Final da disciplina de Teste de Software da PUC Minas, conforme especificado em [Enuciado.pdf](Enuciado.pdf), com o objetivo de desenvolver a API AgendaFácil e avaliar sua qualidade por meio de BDD, Fault Injection e Testes de Desempenho sob diferentes condições de carga.
@@ -119,6 +133,10 @@ Trabalho Final da disciplina de Teste de Software da PUC Minas, conforme especif
    docker compose --profile perf run --rm k6 run \
      -e VUS=30 -e DURATION=1m -e OUT_FILE=/results/exp-b-30vus.json \
      /scripts/availability-load.js
+
+   # Teste de estresse adicional — 300 usuários virtuais simultâneos por 1 minuto
+   docker compose --profile perf run --rm k6 run \
+     -e VUS=300 -e DURATION=1m /scripts/availability-load.js
    ```
 
    Para encerrar os containers:
