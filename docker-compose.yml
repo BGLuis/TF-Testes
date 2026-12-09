@@ -1,0 +1,57 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: agendafacil-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+      MYSQL_DATABASE: ${DB_DATABASE:-agendafacil}
+      MYSQL_USER: ${DB_USERNAME:-agendafacil}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-agendafacil_pass}
+    ports:
+      - "${DB_HOST_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agendafacil-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: ${PORT:-3000}
+      DB_TYPE: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USERNAME: ${DB_USERNAME:-agendafacil}
+      DB_PASSWORD: ${DB_PASSWORD:-agendafacil_pass}
+      DB_DATABASE: ${DB_DATABASE:-agendafacil}
+      DB_TIMEOUT_MS: ${DB_TIMEOUT_MS:-5000}
+      DB_POOL_LIMIT: ${DB_POOL_LIMIT:-10}
+    ports:
+      - "${API_HOST_PORT:-3001}:3000"
+
+  k6:
+    image: grafana/k6:latest
+    profiles: ["perf"]
+    user: "${K6_UID:-1000}:${K6_GID:-1000}"
+    depends_on:
+      - api
+    environment:
+      BASE_URL: http://api:3000
+    volumes:
+      - ./test/performance:/scripts:ro
+      - ./docs/evidence/performance:/results
+
+volumes:
+  mysql_data:

@@ -1,0 +1,18 @@
+{
+  "config": {
+    "baseUrl": "http://api:3000",
+    "endpoint": "GET /appointments/availability",
+    "vus": 10,
+    "duration": "1m",
+    "executedAt": "2026-12-09T02:10:27.397Z"
+  },
+  "metrics": {
+    "avgResponseTimeMs": 3.1,
+    "p95ResponseTimeMs": 4.29,
+    "minResponseTimeMs": 1.82,
+    "maxResponseTimeMs": 35.84,
+    "requestsPerSecond": 3184.5,
+    "totalRequests": 191134,
+    "errorRatePercent": 0
+  }
+}
