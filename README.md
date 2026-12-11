@@ -37,7 +37,7 @@ O **AgendaFácil** é uma API REST simplificada para gerenciamento de agendament
 #### Regras de Negócio (`RN01` a `RN07`)
 
 - **RN01**: Todo agendamento exige `customerName` e `customerContact` preenchidos.
-- **RN02**: Somente serviços previamente cadastrados e ativos podem ser agendados (seed automático inicializa 3 serviços no startup).
+- **RN02**: Somente serviços previamente cadastrados e ativos podem ser agendados (seed automático inicializa 3 serviços no startup, com IDs fixos — ver [Serviços semeados](#serviços-semeados)).
 - **RN03**: Agendamentos para datas ou horários passados são rejeitados (`400 Bad Request`).
 - **RN04**: Não podem existir dois agendamentos `CONFIRMED` sobrepostos considerando `scheduledAt` e `durationMinutes` do serviço (`409 Conflict`).
 - **RN05**: Somente agendamentos existentes e não cancelados podem ser cancelados (`404` / `409`).
@@ -60,6 +60,9 @@ O **AgendaFácil** é uma API REST simplificada para gerenciamento de agendament
 │   └── performance/           # Desafio 3: script k6 (availability-load.js)
 ├── docs/
 │   ├── relatorio-testes.md    # Relatório técnico completo dos 3 desafios
+│   ├── roteiro-video.md       # Roteiro do vídeo demonstrativo
+│   ├── apresentacao.pptx      # Slides do vídeo (com notas do apresentador)
+│   ├── apresentacao.pdf       # Slides em PDF
 │   └── evidence/              # Evidências brutas das execuções (logs e JSONs)
 ├── Dockerfile
 └── docker-compose.yml
@@ -67,19 +70,31 @@ O **AgendaFácil** é uma API REST simplificada para gerenciamento de agendament
 
 Os resultados detalhados, análises de falhas e comparações dos experimentos de carga estão documentados em [docs/relatorio-testes.md](docs/relatorio-testes.md).
 
+### Serviços semeados
+
+Na inicialização (com a tabela vazia), a API cadastra 3 serviços com IDs fixos:
+
+| Serviço | Duração | Preço | ID |
+| :--- | :---: | :---: | :--- |
+| Corte de Cabelo | 30 min | R$ 60,00 | `11111111-1111-4111-8111-111111111111` |
+| Barba Completa | 30 min | R$ 45,00 | `22222222-2222-4222-8222-222222222222` |
+| Consultoria de Imagem | 60 min | R$ 120,00 | `33333333-3333-4333-8333-333333333333` |
+
+Os exemplos do Swagger (`/docs`) já usam o serviço **Corte de Cabelo** e a data **`2030-01-15` às 14:00 UTC**, então basta clicar em *Try it out* → *Execute*. Os IDs de agendamento são gerados na criação: copie o `id` retornado pelo `POST /appointments` para usar em `GET /appointments/{id}` e `PATCH /appointments/{id}/cancel`. Para voltar a um banco limpo: `docker compose down -v && docker compose up -d`.
+
 ### Resultados de Desempenho (`k6` em Docker)
 
 Testes executados em container Docker contra `GET /appointments/availability` (MySQL 8.0 com `DB_POOL_LIMIT=10`):
 
 | Métrica | 10 VUs (1 min) | 30 VUs (1 min) | 300 VUs (1 min — estresse) |
 | :--- | :---: | :---: | :---: |
-| **Total de requisições** | 186.911 | 204.811 | 185.505 |
-| **Tempo médio (`avg`)** | 3,16 ms | 8,74 ms | 96,98 ms |
-| **Percentil 95 (`p95`)** | 4,35 ms | 10,32 ms | 107,41 ms |
-| **RPS (`req/s`)** | 3.114,81 | 3.412,95 | 3.089,12 |
+| **Total de requisições** | 191.134 | 209.879 | 185.505 |
+| **Tempo médio (`avg`)** | 3,10 ms | 8,53 ms | 96,98 ms |
+| **Percentil 95 (`p95`)** | 4,29 ms | 10,24 ms | 107,41 ms |
+| **RPS (`req/s`)** | 3.184,50 | 3.497,21 | 3.089,12 |
 | **Taxa de erros** | 0% | 0% | 0% |
 
-Mesmo sob **300 usuários virtuais simultâneos**, a aplicação manteve **0% de erros** e sem falhas nos logs da API, evidenciando o comportamento esperado de fila/saturação no event loop e no pool de `10` conexões MySQL (teto de ~3.100–3.400 req/s com crescimento de latência média para `96,98 ms`).
+Mesmo sob **300 usuários virtuais simultâneos**, a aplicação manteve **0% de erros** e sem falhas nos logs da API, evidenciando o comportamento esperado de fila/saturação no event loop e no pool de `10` conexões MySQL (teto de ~3.100–3.500 req/s com crescimento de latência média para `96,98 ms`).
 
 # 📋 Motivo
 
