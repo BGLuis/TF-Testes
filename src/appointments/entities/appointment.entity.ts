@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Service } from '../../services/entities/service.entity';
+import { SWAGGER_EXAMPLES } from '../../services/services.seed';
 
 export enum AppointmentStatus {
   CONFIRMED = 'CONFIRMED',
@@ -28,7 +29,7 @@ export class Appointment {
   @Column({ type: 'varchar', length: 120 })
   customerContact: string;
 
-  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  @ApiProperty({ example: SWAGGER_EXAMPLES.serviceId })
   @Column({ type: 'varchar', length: 36 })
   serviceId: string;
 
@@ -36,11 +37,11 @@ export class Appointment {
   @JoinColumn({ name: 'serviceId' })
   service?: Service;
 
-  @ApiProperty({ example: '2026-12-20T14:00:00.000Z' })
+  @ApiProperty({ example: SWAGGER_EXAMPLES.scheduledAt })
   @Column({ type: 'datetime' })
   scheduledAt: Date;
 
-  @ApiProperty({ example: '2026-12-20T14:30:00.000Z' })
+  @ApiProperty({ example: SWAGGER_EXAMPLES.endsAt })
   @Column({ type: 'datetime' })
   endsAt: Date;
 

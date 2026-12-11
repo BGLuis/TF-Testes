@@ -2,30 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Service } from './entities/service.entity';
-
-const DEFAULT_SERVICES: Array<Omit<Service, 'id'>> = [
-  {
-    name: 'Corte de Cabelo',
-    description: 'Corte tradicional com lavagem e finalização.',
-    price: 60.0,
-    durationMinutes: 30,
-    active: true,
-  },
-  {
-    name: 'Barba Completa',
-    description: 'Aparagem e hidratação de barba com toalha quente.',
-    price: 45.0,
-    durationMinutes: 30,
-    active: true,
-  },
-  {
-    name: 'Consultoria de Imagem',
-    description: 'Atendimento personalizado de estilo e visagismo.',
-    price: 120.0,
-    durationMinutes: 60,
-    active: true,
-  },
-];
+import { DEFAULT_SERVICES } from './services.seed';
 
 @Injectable()
 export class ServicesService implements OnModuleInit {

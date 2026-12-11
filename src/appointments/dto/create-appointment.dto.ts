@@ -6,6 +6,7 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
+import { SWAGGER_EXAMPLES } from '../../services/services.seed';
 
 export class CreateAppointmentDto {
   @ApiProperty({
@@ -27,14 +28,14 @@ export class CreateAppointmentDto {
   customerContact: string;
 
   @ApiProperty({
-    example: '550e8400-e29b-41d4-a716-446655440000',
+    example: SWAGGER_EXAMPLES.serviceId,
     description: 'Identificador de um serviço previamente cadastrado (RN02)',
   })
   @IsUUID('4', { message: 'serviceId deve ser um UUID válido.' })
   serviceId: string;
 
   @ApiProperty({
-    example: '2026-12-20T14:00:00.000Z',
+    example: SWAGGER_EXAMPLES.scheduledAt,
     description: 'Data e hora do agendamento em formato ISO 8601 (RN03)',
   })
   @IsDateString({}, { message: 'scheduledAt deve ser uma data ISO 8601 válida.' })

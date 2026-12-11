@@ -15,6 +15,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import {
@@ -87,6 +88,10 @@ export class AppointmentsController {
   @ApiNotFoundResponse({
     description: 'Agendamento não encontrado.',
   })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do agendamento (copie o campo "id" retornado pelo POST /appointments)',
+  })
   findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Appointment> {
     return this.appointmentsService.findOne(id);
   }
@@ -102,6 +107,10 @@ export class AppointmentsController {
   })
   @ApiConflictResponse({
     description: 'Agendamento já estava cancelado (RN05).',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do agendamento (copie o campo "id" retornado pelo POST /appointments)',
   })
   cancel(@Param('id', ParseUUIDPipe) id: string): Promise<Appointment> {
     return this.appointmentsService.cancel(id);

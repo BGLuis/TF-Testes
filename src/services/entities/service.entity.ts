@@ -1,5 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
+import { SWAGGER_EXAMPLES } from '../services.seed';
 
 const numericTransformer = {
   to: (value: number) => value,
@@ -8,7 +9,7 @@ const numericTransformer = {
 
 @Entity('services')
 export class Service {
-  @ApiProperty({ example: '550e8400-e29b-41d4-a716-446655440000' })
+  @ApiProperty({ example: SWAGGER_EXAMPLES.serviceId })
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -16,7 +17,7 @@ export class Service {
   @Column({ type: 'varchar', length: 120 })
   name: string;
 
-  @ApiProperty({ example: 'Corte masculino ou feminino com finalização.' })
+  @ApiProperty({ example: 'Corte tradicional com lavagem e finalização.' })
   @Column({ type: 'text' })
   description: string;
 

@@ -1,17 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsUUID, Matches } from 'class-validator';
 import { AppointmentStatus } from '../entities/appointment.entity';
+import { SWAGGER_EXAMPLES } from '../../services/services.seed';
 
 export class AvailabilityQueryDto {
   @ApiProperty({
-    example: '550e8400-e29b-41d4-a716-446655440000',
-    description: 'UUID do serviço desejado',
+    example: SWAGGER_EXAMPLES.serviceId,
+    description: 'UUID do serviço desejado (exemplo: Corte de Cabelo, semeado no startup)',
   })
   @IsUUID('4', { message: 'serviceId deve ser um UUID válido.' })
   serviceId: string;
 
   @ApiProperty({
-    example: '2026-12-20',
+    example: SWAGGER_EXAMPLES.date,
     description: 'Data da consulta no formato YYYY-MM-DD',
   })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
@@ -22,7 +23,7 @@ export class AvailabilityQueryDto {
 
 export class ListAppointmentsQueryDto {
   @ApiPropertyOptional({
-    example: '2026-12-20',
+    example: SWAGGER_EXAMPLES.date,
     description: 'Filtrar agendamentos pela data (YYYY-MM-DD)',
   })
   @IsOptional()
