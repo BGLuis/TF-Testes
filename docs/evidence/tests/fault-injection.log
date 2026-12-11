@@ -1,0 +1,43 @@
+
+> agendafacil-api@1.0.0 test:fault
+> jest --config ./test/jest-fault.json
+
+[31m[Nest] 1320891  - [39m12/10/2026, 11:16:24 PM [31m  ERROR[39m [38;5;3m[AllExceptionsFilter] [39m[31m[POST] /appointments -> 503 Service Unavailable[39m
+QueryFailedError: ER_LOCK_DEADLOCK: Deadlock found when trying to get lock
+    at ./test/fault-injection/appointments-fault.spec.ts:70:15
+    at SqljsEntityManager.transaction (./src/entity-manager/EntityManager.ts:157:34)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at ./node_modules/@nestjs/core/router/router-execution-context.js:92:62
+    at ./node_modules/@nestjs/core/router/router-proxy.js:9:17
+[31m[Nest] 1320891  - [39m12/10/2026, 11:16:24 PM [31m  ERROR[39m [38;5;3m[AllExceptionsFilter] [39m[31m[GET] /appointments/availability?serviceId=11111111-1111-4111-8111-111111111111&date=2026-12-23 -> 504 Gateway Timeout[39m
+TimeoutError: Operação excedeu o tempo limite de 80ms.
+    at Timeout.<anonymous> (./src/appointments/appointments.service.ts:240:23)
+    at listOnTimeout (node:internal/timers:685:17)
+    at processTimers (node:internal/timers:618:7)
+[31m[Nest] 1320891  - [39m12/10/2026, 11:16:25 PM [31m  ERROR[39m [38;5;3m[AllExceptionsFilter] [39m[31m[GET] /appointments/availability?serviceId=11111111-1111-4111-8111-111111111111&date=2026-12-23 -> 503 Service Unavailable[39m
+Error: connect ECONNREFUSED 127.0.0.1:3306
+    at Object.<anonymous> (./test/fault-injection/appointments-fault.spec.ts:155:37)
+    at Promise.then.completed (./node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (./node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (./node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at _runTest (./node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (./node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (./node_modules/jest-circus/build/run.js:121:9)
+    at run (./node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (./node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (./node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (./node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (./node_modules/jest-runner/build/runTest.js:444:34)
+PASS test/fault-injection/appointments-fault.spec.ts
+  Desafio 2 - Fault Injection (Injeção de Falhas)
+    ✓ Cenário 1 (RF02): Deve tratar falha de persistência durante criação de agendamento e manter consistência dos dados (55 ms)
+    ✓ Cenário 2 (RF05): Deve aplicar timeout controlado quando a consulta de disponibilidade sofrer atraso excessivo (351 ms)
+    ✓ Cenário 3 (RF05): Deve retornar 503 quando houver erro de conexão com o banco ao consultar serviço na disponibilidade (3 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        2.402 s, estimated 3 s
+Ran all test suites.

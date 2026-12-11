@@ -1,0 +1,16 @@
+
+> agendafacil-api@1.0.0 test:bdd
+> jest --config ./test/jest-bdd.json
+
+PASS test/bdd/appointments.steps.ts
+  Agendamento e disponibilidade de serviços no AgendaFácil
+    ✓ Realizar agendamento com sucesso em horário disponível (65 ms)
+    ✓ Impedir agendamento em horário conflitante considerando a duração do serviço (12 ms)
+    ✓ Impedir agendamento em data passada (4 ms)
+    ✓ Cancelar agendamento ativo e liberar o horário correspondente (21 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        2.309 s, estimated 3 s
+Ran all test suites.

@@ -4,3 +4,6 @@ coverage/
 .env
 *.log
 .DS_Store
+
+# Evidências de execução dos testes (entregável do trabalho)
+!docs/evidence/**/*.log
